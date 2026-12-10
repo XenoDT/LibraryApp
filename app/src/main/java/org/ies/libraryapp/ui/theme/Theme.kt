@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -32,7 +33,14 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+val Carmesi = Color(0xFFDC143C)
 
+private val EsquemaClaro = lightColorScheme(
+    primary = Carmesi,
+    onPrimary = Color.White,
+    background = Color.White,
+    surface = Color.White
+)
 @Composable
 fun LibraryAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -49,10 +57,5 @@ fun LibraryAppTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    MaterialTheme(colorScheme = EsquemaClaro, content = content)
 }

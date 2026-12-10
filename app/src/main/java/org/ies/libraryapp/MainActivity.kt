@@ -4,13 +4,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Devices.PIXEL_8
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import org.ies.libraryapp.screens.LoginScreen
+import org.ies.libraryapp.screens.RegisterScreen
 import org.ies.libraryapp.ui.theme.LibraryAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,12 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             LibraryAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                Greeting()
             }
         }
     }
@@ -32,97 +35,45 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Greeting() {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
-    var userPasstext by remember { mutableStateOf(false) }
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row() {
-                Icon(
-                    imageVector = Icons.Rounded.Star,
-                    contentDescription = "Estrella",
-                    tint = DBlue,
-                    modifier = Modifier.size(100.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(modifier = Modifier) {
-                TextField(
-                    value = username,
-                    onValueChange = { newUsername -> username = newUsername },
-                    label = {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = "User"
-                        )
-                    },
-                    placeholder = {
-                        Text("Username")
-                    },
-                    singleLine = true
+    Surface(modifier = Modifier.fillMaxSize()) {
+        val nav = rememberNavController()
 
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row() {
-                TextField(
-                    value = password,
-                    onValueChange = { newPassword -> password = newPassword },
-                    label = {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = "Password",
-                            Modifier.weight(1f)
-                        )
-
-                    },
-                    placeholder = {
-                        Text("Password")
-                    },
-                    singleLine = true,
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        val image = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(imageVector = image, contentDescription = null)
+        NavHost(navController = nav, startDestination = "login") {
+            composable("login") {
+                LoginScreen(
+                    onLoginOk = {
+                        nav.navigate("inicio") {
+                            popUpTo("login") { inclusive = true }
                         }
-                    }
+                    },
+                    onIrARegistro = { nav.navigate("registro") }
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row() {
-                Button(onClick = {}) {
-                    Text("Cancelar")
-                }
-                Spacer(modifier = Modifier.width(20.dp))
-                if (username.length >= 1 && password.length == 8){
-                    userPasstext = true
-                }
-                Button(onClick = {}, enabled = userPasstext ) {
-                    Text("Aceptar")
-                }
+            composable("registro") {
+                RegisterScreen(
+                    onRegistroOk = { nav.popBackStack() },
+                    onVolverALogin = { nav.popBackStack() }
+                )
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row() {
-                Button(onClick = {}, Modifier) {
-                    Text("Register")
+            composable("inicio") {
+                // Pantalla provisional hasta la siguiente entrega
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Inicio")
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+
+@Preview(
+    showBackground = true,
+    device = PIXEL_8,
+    showSystemUi = true
+    )
 @Composable
 fun GreetingPreview() {
     LibraryAppTheme {
-        Greeting("Android")
+        Greeting()
     }
 }
